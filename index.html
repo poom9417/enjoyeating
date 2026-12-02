@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f4ec">
+<title>หารข้าว · แบ่งบิลในกลุ่ม</title>
+<style>
+:root{color-scheme:light;--ink:#222e25;--muted:#536458;--green:#21563d;--paper:#f6f4ec;--line:#dce2d6;--white:#fffefa}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}button,input,select{font:inherit}button,label input,select{touch-action:manipulation}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #967127;outline-offset:2px}
+.wrap{max-width:1080px;margin:auto;padding:0 24px 48px}header{display:flex;align-items:center;gap:10px;padding:22px 0;font-weight:750}.brand{background:var(--green);color:white;border-radius:12px;padding:6px 10px}.hero{background:#173e2d;color:white;border-radius:26px;padding:32px 36px;margin:0 0 20px;display:flex;justify-content:space-between;align-items:center;gap:20px}.hero h1{font-size:clamp(34px,6vw,56px);line-height:1.15;margin:0 0 8px;letter-spacing:-.035em}.hero p{color:#d6e9d6;margin:0}.hero .total{background:#dceaaf;color:#1b3929;padding:13px 20px;border-radius:16px;min-width:145px}.total span{display:block;font-size:14px}.total strong{font-size:26px;overflow-wrap:anywhere}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}h2{font-size:21px;margin:0}.names,.fields,.alloc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fields{grid-template-columns:2fr 1fr}.menu{background:#f7f8f2;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}.mini{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.menu:last-child{margin-bottom:0}label{display:block;font-size:14px;color:var(--muted)}input:not([type=checkbox]),select{display:block;width:100%;min-width:0;border:1px solid #bdcabc;border-radius:9px;padding:8px 10px;background:white;color:var(--ink);margin-top:4px}.menu .options{margin-top:9px}.alloc{margin:10px 0 0}.check{display:flex;align-items:center;gap:7px;min-height:34px;overflow-wrap:anywhere}input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);flex-shrink:0}.button{border:0;background:var(--green);color:white;border-radius:10px;padding:8px 13px;font-weight:650}.button.alt{background:#e9efe0;color:#244832}.remove{border:0;background:transparent;color:#a1392c;padding:4px 2px}.muted,small{color:var(--muted)}.warning{color:#9b3829;margin:6px 0 0;font-size:14px}.result{list-style:none;padding:0;margin:10px 0}.result li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}.result span{overflow-wrap:anywhere}.result strong{white-space:nowrap}.qr{max-width:230px;max-height:260px;object-fit:contain;width:100%;display:block;margin:14px auto}.qr[hidden],button[hidden]{display:none}.summary-actions{display:flex;gap:8px;flex-wrap:wrap}.status{font-size:14px;min-height:1.5em;margin:8px 0 0}.qr-label{margin-top:12px}#qr-file{font-size:13px}.people-line{max-width:120px;margin-bottom:12px}details{margin-top:8px}summary{cursor:pointer;color:var(--green);font-size:14px;font-weight:650}
+@media(max-width:720px){main{grid-template-columns:1fr}.wrap{padding:0 14px 28px}.hero{padding:22px 18px}.card{padding:15px}}
+@media(max-width:390px){.hero{flex-wrap:wrap}.hero .total{padding:6px 12px}.hero h1{font-size:34px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><span class="brand" aria-hidden="true">฿</span> หารข้าว</header>
+<section class="hero"><div><h1>มื้อนี้หารกัน</h1><p>คิดยอดตามเมนูที่แต่ละคนกิน</p></div><div class="total"><span>รวมทั้งบิล</span><strong id="total">฿0.00</strong></div></section>
+<main>
+<div>
+<section class="card"><div class="head"><h2>คนร่วมโต๊ะ</h2></div><label class="people-line">จำนวนคน<input id="count" type="number" min="1" max="50" value="2" inputmode="numeric"></label><details><summary>ตั้งชื่อคนร่วมโต๊ะ</summary><div id="names" class="names"></div></details></section>
+<section class="card"><div class="head"><h2>รายการอาหาร</h2><button class="button" id="add">+ เพิ่มเมนู</button></div><div id="menus"></div></section>
+</div>
+<aside>
+<section class="card"><h2>ยอดที่แต่ละคนรับผิดชอบ</h2><ul id="result" class="result"></ul><div id="balance" class="warning" role="status"></div><div class="summary-actions"><button id="copy" class="button alt">คัดลอกสรุป</button></div><p id="status" class="status" role="status"></p></section>
+<section class="card"><h2>QR สำหรับโอนคืน</h2><label for="payer">คนที่จ่ายก่อน</label><select id="payer"></select><label for="qr-file" class="qr-label">แนบรูป QR จากแอปธนาคาร</label><input id="qr-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><img id="qr" class="qr" alt="QR รับเงินของคนที่จ่ายก่อน" hidden><button id="remove-qr" class="remove" hidden>ลบรูป QR</button><p class="muted status" id="qr-status" role="status"></p><small>รูปอยู่ในหน้านี้จนกว่าจะรีเฟรชหรือปิดหน้า</small></section>
+</aside>
+</main></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const state = {people: ['', ''], menus: [], payer: -1};
+let imageUrl = '';
+const money = new Intl.NumberFormat('th-TH', {style:'currency',currency:'THB'});
+
+function toSatang(value) {
+  const match = /^(\d+)(?:\.(\d{0,2}))?$/.exec(value.trim());
+  if (!match) return null;
+  const result = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
+  return Number.isSafeInteger(result) && result <= 999999999 ? result : null;
+}
+
+function distribute(total, weights) {
+  const units = weights.reduce((sum, value) => sum + value, 0);
+  const amounts = weights.map((weight) => Math.floor(total * weight / units));
+  const order = weights.map((weight, index) => ({index, remainder: total * weight % units}))
+    .sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+  const remaining = total - amounts.reduce((sum, value) => sum + value, 0);
+  for (let index = 0; index < remaining; index++) amounts[order[index].index]++;
+  return amounts;
+}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function field(parent, title, value, change, options = {}) {
+  const label = element('label', title);
+  const input = Object.assign(element('input'), {value}, options);
+  input.addEventListener('input', () => change(input.value));
+  label.append(input);
+  parent.append(label);
+  return input;
+}
+function person(index) { return state.people[index].trim() || ('คนที่ ' + (index + 1)); }
+function addMenu() {
+  state.menus.push({name:'', price:'', mode:'equal', pieces:'', included:state.people.map(() => true), shares:state.people.map(() => '')});
+  renderMenus();
+  $('menus').lastElementChild.querySelector('input').focus();
+}
+function renderPayer() {
+  $('payer').replaceChildren(new Option('เลือกชื่อคนที่จ่ายก่อน', '-1'),
+    ...state.people.map((_, index) => new Option(person(index), index)));
+  $('payer').value = String(state.payer);
+}
+function renderNames() {
+  $('names').replaceChildren();
+  state.people.forEach((name, index) => field($('names'), 'คนที่ ' + (index + 1), name, (value) => {
+    state.people[index] = value;
+    renderPayer();
+    document.querySelectorAll('[data-person="' + index + '"]').forEach((node) => { node.textContent = person(index); });
+    calculate();
+  }, {maxLength:60, placeholder:'ชื่อเล่น'}));
+  renderPayer();
+}
+function renderMenus() {
+  $('menus').replaceChildren();
+  state.menus.forEach((menu, position) => {
+    const card = element('div', '', 'menu');
+    const head = element('div', '', 'mini');
+    const remove = element('button', 'ลบ', 'remove');
+    remove.setAttribute('aria-label', 'ลบเมนูที่ ' + (position + 1));
+    remove.onclick = () => { state.menus.splice(position, 1); renderMenus(); };
+    head.append(element('strong', 'เมนูที่ ' + (position + 1)), remove);
+    const fields = element('div', '', 'fields');
+    field(fields, 'ชื่อเมนู', menu.name, (value) => { menu.name = value; calculate(); }, {placeholder:'เช่น ข้าวมันไก่', maxLength:100});
+    field(fields, 'ยอดรวม (บาท)', menu.price, (value) => { menu.price = value; calculate(); }, {inputMode:'decimal',placeholder:'0.00'});
+    const options = element('div', '', 'options');
+    const modeLabel = element('label', 'วิธีหาร');
+    const mode = element('select');
+    mode.append(new Option('หารเท่ากันในคนที่เลือก', 'equal'), new Option('หารตามจำนวนชิ้นที่กิน', 'pieces'));
+    mode.value = menu.mode;
+    mode.onchange = () => { menu.mode = mode.value; renderMenus(); $('menus').children[position].querySelector('select').focus(); };
+    modeLabel.append(mode); options.append(modeLabel);
+    if (menu.mode === 'pieces') {
+      field(options, 'จำนวนชิ้นทั้งหมด', menu.pieces, (value) => { menu.pieces = value; calculate(); }, {type:'number',min:'1',max:'10000',inputMode:'numeric'});
+    }
+    const details = element('details');
+    details.open = menu.mode === 'pieces' || menu.included.some((included) => !included);
+    details.append(element('summary', menu.mode === 'pieces' ? 'ระบุจำนวนชิ้นที่แต่ละคนกิน' : 'เลือกคนที่กินเมนูนี้'));
+    const alloc = element('div', '', 'alloc');
+    state.people.forEach((_, index) => {
+      let name;
+      if (menu.mode === 'pieces') {
+        const input = field(alloc, person(index), menu.shares[index], (value) => { menu.shares[index] = value; calculate(); },
+          {type:'number',min:'0',max:'10000',inputMode:'numeric',placeholder:'0'});
+        const label = input.parentElement;
+        name = element('span', person(index));
+        label.prepend(name);
+        label.removeChild(name.nextSibling);
+      } else {
+        const label = element('label', '', 'check');
+        const input = Object.assign(element('input'), {type:'checkbox', checked:menu.included[index]});
+        input.onchange = () => { menu.included[index] = input.checked; calculate(); };
+        name = element('span', person(index));
+        label.append(input, name);
+        alloc.append(label);
+      }
+      name.dataset.person = index;
+    });
+    details.append(alloc);
+    const warning = element('p', '', 'warning');
+    warning.id = 'menu-warning-' + position;
+    card.append(head, fields, options, details, warning);
+    $('menus').append(card);
+  });
+  calculate();
+}
+
+function calculate() {
+  let total = 0;
+  let incomplete = false;
+  const sums = state.people.map(() => 0);
+  state.menus.forEach((menu, index) => {
+    let warning = '';
+    const price = toSatang(menu.price);
+    if (price !== null) total += price;
+    if (price === null && (menu.name.trim() || menu.price.trim() || menu.pieces || menu.shares.some(Boolean))) {
+      warning = 'ใส่ยอดเงินเป็นตัวเลข 0–9,999,999.99 และทศนิยมไม่เกิน 2 ตำแหน่ง';
+    }
+    let weights;
+    if (menu.mode === 'pieces') {
+      const pieces = Number(menu.pieces);
+      weights = menu.shares.map(Number);
+      if (price !== null && (!Number.isInteger(pieces) || pieces < 1 || pieces > 10000 ||
+          weights.some((value) => !Number.isInteger(value) || value < 0 || value > pieces) ||
+          weights.reduce((sum, value) => sum + value, 0) !== pieces)) {
+        warning = 'กรอกจำนวนชิ้นทั้งหมดและแบ่งให้ครบทุกชิ้น';
+      }
+    } else {
+      weights = menu.included.map(Number);
+      if (price !== null && !weights.some(Boolean)) warning = 'เลือกคนที่กินอย่างน้อย 1 คน';
+    }
+    if (price === null && !warning && menu.mode === 'equal' && menu.included.some((included) => !included)) {
+      warning = 'ใส่ยอดเงินของเมนูนี้';
+    }
+    if (price !== null && !warning) distribute(price, weights).forEach((amount, i) => { sums[i] += amount; });
+    $('menu-warning-' + index).textContent = warning;
+    if (warning) incomplete = true;
+  });
+  $('total').textContent = money.format(total / 100);
+  $('result').replaceChildren(...sums.map((amount, index) => {
+    const row = element('li');
+    row.append(element('span', person(index) + (index === state.payer ? ' · จ่ายก่อน' : '')), element('strong', money.format(amount / 100)));
+    return row;
+  }));
+  $('balance').textContent = incomplete ? 'ยอดรายคนยังไม่ครบ ตรวจรายการที่มีข้อความแจ้งเตือน' : '';
+  $('copy').disabled = incomplete;
+  $('status').textContent = '';
+  return {total, sums, incomplete};
+}
+$('count').onchange = () => {
+  const count = $('count').valueAsNumber;
+  if (!Number.isInteger(count) || count < 1 || count > 50) { $('count').value = state.people.length; return; }
+  state.people = Array.from({length:count}, (_, index) => state.people[index] ?? '');
+  state.menus.forEach((menu) => {
+    menu.included = state.people.map((_, index) => menu.included[index] ?? true);
+    menu.shares = state.people.map((_, index) => menu.shares[index] ?? '');
+  });
+  if (state.payer >= count) {
+    resetPayerQr();
+    state.payer = -1;
+  }
+  renderNames();
+  renderMenus();
+};
+$('payer').onchange = () => {
+  if (state.payer >= 0) resetPayerQr();
+  state.payer = Number($('payer').value);
+  calculate();
+};
+$('add').onclick = addMenu;
+$('copy').onclick = async () => {
+  const {total, sums, incomplete} = calculate();
+  if (incomplete) return;
+  const lines = ['สรุปหารค่าข้าว', 'รวมทั้งบิล ' + money.format(total / 100)];
+  if (state.payer >= 0) lines.push('โอนให้ ' + person(state.payer));
+  sums.forEach((amount, index) => lines.push(person(index) + ' ' + money.format(amount / 100) + (index === state.payer ? ' (ส่วนของคนจ่ายก่อน)' : '')));
+  try {
+    if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(lines.join('\n'));
+    $('status').textContent = 'คัดลอกแล้ว ส่งต่อให้เพื่อนได้เลย';
+  } catch {
+    const fallback = element('textarea');
+    fallback.value = lines.join('\n');
+    fallback.readOnly = true;
+    fallback.setAttribute('aria-label', 'ข้อความสรุปสำหรับคัดลอก');
+    $('status').replaceChildren(fallback);
+    fallback.select();
+  }
+};
+function resetPayerQr() {
+  if (!imageUrl) return;
+  clearQr();
+  $('qr-file').value = '';
+  $('qr-status').textContent = 'เปลี่ยนคนที่จ่ายก่อนแล้ว กรุณาแนบ QR ของคนใหม่';
+}
+function clearQr() {
+  if (imageUrl) URL.revokeObjectURL(imageUrl);
+  imageUrl = '';
+  $('qr').removeAttribute('src');
+  $('qr').hidden = true;
+  $('remove-qr').hidden = true;
+}
+$('qr-file').onchange = () => {
+  const file = $('qr-file').files[0];
+  $('qr-status').textContent = '';
+  if (!file) return;
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type) || file.size > 10 * 1024 * 1024) {
+    $('qr-status').textContent = 'เลือกรูป PNG, JPG, WebP หรือ GIF ขนาดไม่เกิน 10 MB';
+    $('qr-file').value = '';
+    return;
+  }
+  clearQr();
+  imageUrl = URL.createObjectURL(file);
+  $('qr').src = imageUrl;
+  $('qr').hidden = false;
+  $('remove-qr').hidden = false;
+};
+$('qr').onerror = () => {
+  clearQr();
+  $('qr-file').value = '';
+  $('qr-status').textContent = 'เปิดรูปนี้ไม่ได้ กรุณาเลือกรูปใหม่';
+};
+$('remove-qr').onclick = () => { clearQr(); $('qr-file').value = ''; $('qr-status').textContent = ''; };
+renderNames();
+state.menus.push({name:'', price:'', mode:'equal', pieces:'', included:[true,true], shares:['','']});
+renderMenus();
+</script>
+</body></html>
